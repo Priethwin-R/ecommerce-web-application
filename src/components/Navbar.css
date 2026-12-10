@@ -171,6 +171,49 @@
   border-bottom-color: var(--nav-highlight);
 }
 
+.floating-home-button {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: var(--color-forest);
+  color: var(--color-white);
+  box-shadow: 0 6px 18px rgba(24, 77, 67, 0.3);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.floating-home-button:hover {
+  background: var(--color-forest-dark);
+  box-shadow: 0 9px 22px rgba(24, 77, 67, 0.38);
+  transform: translateY(-3px);
+}
+
+.floating-home-button svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.floating-home-button:focus-visible {
+  outline: 3px solid var(--nav-highlight);
+  outline-offset: 3px;
+}
+
 .navbar button:focus-visible,
 .search-box:focus-within {
   outline-color: var(--nav-highlight);
@@ -231,5 +274,12 @@
 
   .category-nav {
     gap: 20px;
+  }
+
+  .floating-home-button {
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 50px;
+    height: 50px;
   }
 }

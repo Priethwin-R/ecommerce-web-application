@@ -15,7 +15,10 @@ function Navbar({
   onNavigate,
   onSelectCategory,
 }) {
-  const returnHome = () => onNavigate("all");
+  const returnHome = () => {
+    onNavigate("all");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <header className="navbar">
@@ -105,6 +108,19 @@ function Navbar({
           </button>
         ))}
       </nav>
+
+      <button
+        className="floating-home-button"
+        type="button"
+        onClick={returnHome}
+        aria-label="Back to home"
+        title="Back to home"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 10 9-7 9 7" />
+          <path d="M5 9v12h14V9M9 21v-7h6v7" />
+        </svg>
+      </button>
     </header>
   );
 }
