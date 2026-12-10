@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
-import ProductCard from "./components/ProductCard";
+import ProductCard from "./components/productcard";
 import "./pages/Home.css";
 import "./App.css";
 

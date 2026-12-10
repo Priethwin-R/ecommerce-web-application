@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import ProductCard from "../components/ProductCard";
+import ProductCard from "../components/productcard";
 import products from "../data/products";
 
 function Home({

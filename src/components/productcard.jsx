@@ -41,13 +41,11 @@ function ProductCard({
 
         <p className="product-price">
           ₹{product.price.toLocaleString("en-IN")}{" "}
-          {product.oldPrice != null && (
-            <span>₹{product.oldPrice.toLocaleString("en-IN")}</span>
-          )}
+          <span>₹{product.oldPrice.toLocaleString("en-IN")}</span>
         </p>
 
-        {product.discount && <p className="discount">{product.discount}</p>}
-        {product.rating && <p className="rating">⭐ {product.rating}</p>}
+        <p className="discount">{product.discount}</p>
+        <p className="rating">⭐ {product.rating}</p>
 
         <button
           className="add-cart-btn"
