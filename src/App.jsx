@@ -182,9 +182,11 @@ function App() {
               <h2 style={{ color: "#243d36", marginBottom: "10px" }}>
                 {selectedProduct.title}
               </h2>
-              <p className="rating" style={{ marginBottom: "10px" }}>
-                ⭐ {selectedProduct.rating}
-              </p>
+              {selectedProduct.rating != null && (
+                <p className="rating" style={{ marginBottom: "10px" }}>
+                  ⭐ {selectedProduct.rating}
+                </p>
+              )}
               <p
                 style={{
                   color: "#555555",
@@ -196,8 +198,12 @@ function App() {
                 {selectedProduct.description}
               </p>
               <p className="product-price" style={{ fontSize: "20px", marginBottom: "15px" }}>
-                ₹{selectedProduct.price.toLocaleString("en-IN")}{" "}
-                <span>₹{selectedProduct.oldPrice.toLocaleString("en-IN")}</span>
+                ₹{selectedProduct.price.toLocaleString("en-IN")}
+                {typeof selectedProduct.oldPrice === "number" && (
+                  <span>
+                    ₹{selectedProduct.oldPrice.toLocaleString("en-IN")}
+                  </span>
+                )}
               </p>
               <button
                 className="checkout-btn"
