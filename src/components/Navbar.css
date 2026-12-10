@@ -1,0 +1,49 @@
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 40px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #eeeeee;
+  font-family: Arial, sans-serif;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: bold;
+  color: black;
+}
+
+.navbar nav {
+  display: flex;
+  gap: 25px;
+}
+
+.navbar nav a {
+  text-decoration: none;
+  color: #333333;
+  font-size: 15px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-actions input {
+  padding: 10px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.nav-actions button {
+  padding: 10px 13px;
+  border: none;
+  border-radius: 6px;
+  background-color:darkgreen;
+  color:whitesmoke;
+  cursor: pointer;
+}
