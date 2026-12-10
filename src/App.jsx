@@ -1,26 +1,71 @@
 import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
+import ProductDetails from "./pages/ProductDetails";
 import ProductCard from "./components/productcard";
+import products from "./data/products";
 import "./pages/Home.css";
 import "./App.css";
 
 function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activePage, setActivePage] = useState("home");
+  const [previousPage, setPreviousPage] = useState("home");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [homeView, setHomeView] = useState("all");
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [reviewsByProduct, setReviewsByProduct] = useState({});
 
-  const handleAddToCart = (product) => {
+  const getProductWithReviews = (product) => {
+    const submittedReviews = reviewsByProduct[product.id] || [];
+    const baseRating =
+      typeof product.rating === "number" && Number.isFinite(product.rating)
+        ? product.rating
+        : null;
+    const baseReviewCount =
+      typeof product.reviewCount === "number" ? product.reviewCount : 0;
+    const baseRatingCount =
+      baseRating === null ? 0 : Math.max(baseReviewCount, 1);
+    const submittedRatingTotal = submittedReviews.reduce(
+      (total, review) => total + review.rating,
+      0
+    );
+    const ratingCount = baseRatingCount + submittedReviews.length;
+    const rating =
+      ratingCount > 0
+        ? Number(
+            (
+              ((baseRating || 0) * baseRatingCount + submittedRatingTotal) /
+              ratingCount
+            ).toFixed(1)
+          )
+        : null;
+    const writtenReviewCount = submittedReviews.filter((review) =>
+      review.comment.trim()
+    ).length;
+
+    return {
+      ...product,
+      rating,
+      reviewCount: baseReviewCount + writtenReviewCount,
+    };
+  };
+
+  const productsWithReviews = products.map(getProductWithReviews);
+
+  const handleAddToCart = (product, quantity = 1) => {
     setCart((prevCart) => {
       const existing = prevCart.find((item) => item.id === product.id);
       if (existing) {
         return prevCart.map((item) =>
-          item.id === product.id ? { ...item, qty: item.qty + 1 } : item
+          item.id === product.id
+            ? { ...item, qty: item.qty + quantity }
+            : item
         );
       }
-      return [...prevCart, { ...product, qty: 1 }];
+      return [...prevCart, { ...product, qty: quantity }];
     });
   };
 
@@ -47,6 +92,39 @@ function App() {
     });
   };
 
+  const handleSelectCategory = (category) => {
+    setSelectedCategory(category);
+    setHomeView("all");
+    setSelectedProduct(null);
+    setActivePage("home");
+  };
+
+  const handleNavigate = (view) => {
+    setActivePage("home");
+    setSelectedProduct(null);
+    setSelectedCategory("All");
+    setSearchQuery("");
+    setHomeView(view);
+  };
+
+  const handleSelectProduct = (product) => {
+    setPreviousPage(activePage);
+    setSelectedProduct(product);
+    setActivePage("product");
+  };
+
+  const handleSubmitReview = (productId, review) => {
+    setReviewsByProduct((previousReviews) => ({
+      ...previousReviews,
+      [productId]: [...(previousReviews[productId] || []), review],
+    }));
+  };
+
+  const handleReturnFromProduct = () => {
+    setSelectedProduct(null);
+    setActivePage(previousPage);
+  };
+
   const totalCartItems = cart.reduce((sum, item) => sum + item.qty, 0);
   const totalCartPrice = cart.reduce(
     (sum, item) => sum + item.price * item.qty,
@@ -54,7 +132,7 @@ function App() {
   );
 
   return (
-    <div>
+    <div className="app">
       <Navbar
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -62,15 +140,36 @@ function App() {
         wishlistCount={wishlist.length}
         activePage={activePage}
         setActivePage={setActivePage}
+        selectedCategory={selectedCategory}
+        viewMode={homeView}
+        onNavigate={handleNavigate}
+        onSelectCategory={handleSelectCategory}
       />
 
       {activePage === "home" && (
         <Home
+          products={productsWithReviews}
           searchQuery={searchQuery}
+          selectedCategory={selectedCategory}
+          viewMode={homeView}
+          setSelectedCategory={setSelectedCategory}
           onAddToCart={handleAddToCart}
           wishlist={wishlist}
           onToggleWishlist={handleToggleWishlist}
-          onSelectProduct={setSelectedProduct}
+          onSelectProduct={handleSelectProduct}
+        />
+      )}
+
+      {activePage === "product" && selectedProduct && (
+        <ProductDetails
+          key={selectedProduct.id}
+          product={getProductWithReviews(selectedProduct)}
+          reviews={reviewsByProduct[selectedProduct.id] || []}
+          isWishlisted={wishlist.some((item) => item.id === selectedProduct.id)}
+          onAddToCart={handleAddToCart}
+          onToggleWishlist={handleToggleWishlist}
+          onSubmitReview={handleSubmitReview}
+          onBack={handleReturnFromProduct}
         />
       )}
 
@@ -115,13 +214,13 @@ function App() {
               ))}
 
               <div className="cart-summary">
-                <h3>
-                  Total: ₹{totalCartPrice.toLocaleString("en-IN")}
-                </h3>
+                <h3>Total: ₹{totalCartPrice.toLocaleString("en-IN")}</h3>
                 <button
                   className="checkout-btn"
                   onClick={() => {
-                    alert("Order placed successfully! Thank you for shopping with Zestora.");
+                    alert(
+                      "Order placed successfully! Thank you for shopping with Zestora."
+                    );
                     setCart([]);
                     setActivePage("home");
                   }}
@@ -144,78 +243,23 @@ function App() {
           </div>
 
           {wishlist.length === 0 ? (
-            <p className="empty-message">No saved items in your wishlist yet.</p>
+            <p className="empty-message">
+              No saved items in your wishlist yet.
+            </p>
           ) : (
             <div className="product-grid">
               {wishlist.map((item) => (
                 <ProductCard
                   key={item.id}
-                  product={item}
+                  product={getProductWithReviews(item)}
                   onAddToCart={handleAddToCart}
                   onToggleWishlist={handleToggleWishlist}
                   isWishlisted={true}
-                  onSelectProduct={setSelectedProduct}
+                  onSelectProduct={handleSelectProduct}
                 />
               ))}
             </div>
           )}
-        </div>
-      )}
-
-      {selectedProduct && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setSelectedProduct(null)}
-        >
-          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="modal-close"
-              onClick={() => setSelectedProduct(null)}
-            >
-              ✕
-            </button>
-            <img src={selectedProduct.image} alt={selectedProduct.title} />
-            <div>
-              <p className="tagline" style={{ marginBottom: "6px" }}>
-                {selectedProduct.category.toUpperCase()}
-              </p>
-              <h2 style={{ color: "#243d36", marginBottom: "10px" }}>
-                {selectedProduct.title}
-              </h2>
-              {selectedProduct.rating != null && (
-                <p className="rating" style={{ marginBottom: "10px" }}>
-                  ⭐ {selectedProduct.rating}
-                </p>
-              )}
-              <p
-                style={{
-                  color: "#555555",
-                  fontSize: "14px",
-                  lineHeight: "1.6",
-                  marginBottom: "14px",
-                }}
-              >
-                {selectedProduct.description}
-              </p>
-              <p className="product-price" style={{ fontSize: "20px", marginBottom: "15px" }}>
-                ₹{selectedProduct.price.toLocaleString("en-IN")}
-                {typeof selectedProduct.oldPrice === "number" && (
-                  <span>
-                    ₹{selectedProduct.oldPrice.toLocaleString("en-IN")}
-                  </span>
-                )}
-              </p>
-              <button
-                className="checkout-btn"
-                onClick={() => {
-                  handleAddToCart(selectedProduct);
-                  setSelectedProduct(null);
-                }}
-              >
-                Add to Cart
-              </button>
-            </div>
-          </div>
         </div>
       )}
     </div>

@@ -1,43 +1,54 @@
 
-import { useState } from "react";
+import { useEffect } from "react";
 import ProductCard from "../components/productcard";
-import products from "../data/products";
 
 function Home({
+  products,
   searchQuery = "",
+  selectedCategory,
+  viewMode,
+  setSelectedCategory,
   onAddToCart,
   wishlist,
   onToggleWishlist,
   onSelectProduct,
 }) {
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  useEffect(() => {
+    if (viewMode !== "all") {
+      document
+        .getElementById("featured")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [viewMode]);
 
-  const categories = [
-    "All",
-    "Fashion",
-    "Electronics",
-    "Home Decor",
-    "Beauty",
-    "Sports & Fitness",
-    "Footwear",
-    "Bags & Accessories",
-    "Kitchen Appliances",
-    "Furniture",
-    "Toys & Games",
-    "Stationery",
-    "Grocery & Essentials",
-  ];
+  const filteredProducts = products
+    .filter((item) => {
+      const matchesCategory =
+        selectedCategory === "All" || item.category === selectedCategory;
+      const matchesSearch =
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.category.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesOffer =
+        viewMode !== "offers" ||
+        (typeof item.oldPrice === "number" && item.oldPrice > item.price);
 
-  const filteredProducts = products.filter((item) => {
-    const matchesCategory =
-      selectedCategory === "All" || item.category === selectedCategory;
+      return matchesCategory && matchesSearch && matchesOffer;
+    })
+    .sort((first, second) => {
+      if (viewMode !== "new-arrivals") return 0;
+      const firstId = Number(first.id.slice(first.id.lastIndexOf(":") + 1));
+      const secondId = Number(second.id.slice(second.id.lastIndexOf(":") + 1));
+      return secondId - firstId;
+    });
 
-    const matchesSearch =
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase());
-
-    return matchesCategory && matchesSearch;
-  });
+  const sectionTitle =
+    viewMode === "new-arrivals"
+      ? "New Arrivals"
+      : viewMode === "offers"
+        ? "Special Offers"
+        : selectedCategory === "All"
+          ? "Featured Products"
+          : `${selectedCategory} Products`;
 
   return (
     <div className="home">
@@ -56,36 +67,26 @@ function Home({
             and products you'll love.
           </p>
 
-          <button onClick={() => setSelectedCategory("All")}>
+          <button
+            onClick={() => {
+              setSelectedCategory("All");
+              document
+                .getElementById("featured")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
             Explore Collection
           </button>
         </div>
       </section>
 
-      <section className="categories" id="categories">
-        <h2>Explore Categories</h2>
-
-        <div className="category-list">
-          {categories.map((category) => (
-            <div
-              key={category}
-              className={
-                selectedCategory === category ? "active-category" : ""
-              }
-              onClick={() => setSelectedCategory(category)}
-            >
-              {category}
-            </div>
-          ))}
-        </div>
-      </section>
-
       <section className="featured-products" id="featured">
-        <h2>
-          {selectedCategory === "All"
-            ? "Featured Products"
-            : `${selectedCategory} Products`}
-        </h2>
+        <h2>{sectionTitle}</h2>
+        {viewMode === "new-arrivals" && (
+          <p className="listing-note">
+            Recently added products are shown first.
+          </p>
+        )}
 
         {filteredProducts.length > 0 ? (
           <div className="product-grid">
